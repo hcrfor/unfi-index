@@ -1,16 +1,35 @@
 :root {
-  --primary: #1b4d3e;       /* 깊은 산림 초록 */
-  --primary-light: #e8f5e9; /* 부드러운 초록 배경 */
-  --accent: #2e7d32;        /* 강조 초록 */
-  --bg-app: #f4f6f7;        /* 모바일 배경 회색 */
-  --bg-card: #ffffff;       /* 카드 흰색 배경 */
-  --text-main: #111827;     /* 본문 검은색 */
-  --text-sub: #4b5563;      /* 서브 텍스트 회색 */
-  --text-muted: #9ca3af;    /* 흐린 텍스트 */
-  --border: #e5e7eb;        /* 연한 회색 보더 */
-  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+  color-scheme: dark;
+
+  --bg-app: #17292a;        /* 해 질 녘 숲 바탕 */
+  --bg-card: #203637;       /* 카드 */
+  --bg-raised: #2b4546;     /* 카드 위의 버튼과 배지 */
+  --border: #3c595a;
+  --border-strong: #6d8d8c; /* 입력창처럼 경계가 보여야 하는 요소 */
+  --text-main: #f1f6ef;
+  --text-sub: #b9cbc3;
+  --text-muted: #9fb4ad;
+  --leaf: #a5d6a0;          /* 주요 동작과 강조 */
+  --leaf-strong: #bce5b6;
+  --on-leaf: #12302a;
+  --plot: #ff8066;          /* 표본점 경계 */
+  --danger: #ffb0a0;
+  --kakao: #fee500;
+  --on-kakao: #191919;
+
+  /* 숲 유형별 색상 */
+  --type-street: #f0c36a;   /* 가로수: 은행나무 단풍 */
+  --type-village: #e8a585;  /* 마을숲: 느티나무 단풍 */
+  --type-city: #8fd09b;     /* 도시숲: 신록 */
+  --type-scenic: #83cbd0;   /* 경관숲: 먼 산 */
+  --type-school: #c3b5ea;   /* 학교숲: 등나무 꽃 */
 }
+
+.type-street { --type-color: var(--type-street); }
+.type-village { --type-color: var(--type-village); }
+.type-city { --type-color: var(--type-city); }
+.type-scenic { --type-color: var(--type-scenic); }
+.type-school { --type-color: var(--type-school); }
 
 * {
   box-sizing: border-box;
@@ -21,7 +40,7 @@
 body {
   margin: 0;
   padding: 0;
-  font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'IBM Plex Sans KR', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
   background-color: var(--bg-app);
   color: var(--text-main);
   line-height: 1.5;
@@ -44,7 +63,21 @@ input, button {
   appearance: none;
 }
 
+:focus-visible {
+  outline: 3px solid var(--leaf);
+  outline-offset: 2px;
+}
+
 /* 스크롤바 감추기 (모바일 앱 느낌 구현) */
 ::-webkit-scrollbar {
   display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-modal-overlay {
+    animation: none;
+  }
+  .loading-spinner {
+    animation-duration: 3s;
+  }
 }

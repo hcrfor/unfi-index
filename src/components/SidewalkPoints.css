@@ -1,41 +1,46 @@
 .sidewalk-points {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
+  gap: 8px;
 }
 
+/* 윗선 색은 지도에 찍히는 왼쪽/오른쪽 점의 색과 같다 (MapModal.jsx) */
 .sidewalk-point {
   display: flex;
   flex-direction: column;
-  padding: 8px;
-  background: var(--primary-light);
-  border-radius: 8px;
+  padding: 8px 10px;
+  background: var(--bg-raised);
+  border-top: 3px solid var(--point-color);
+  border-radius: 4px;
   min-width: 0;
 }
 
+.sidewalk-point.left { --point-color: #29b6f6; }
+.sidewalk-point.right { --point-color: #ff9800; }
+
 .sidewalk-point-label {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--accent);
+  font-size: 14px;
+  color: var(--text-sub);
 }
 
 .sidewalk-point-value {
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--text-main);
   white-space: nowrap;
 }
 
 /* 카드: 인도 위치 맞추기 버튼 */
 .sidewalk-set-btn {
-  margin-top: 4px;
-  padding: 12px;
-  border: 1px solid var(--accent);
-  border-radius: 10px;
-  background: var(--primary-light);
-  color: var(--accent);
-  font-size: 15px;
-  font-weight: 700;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1.5px solid var(--leaf);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--leaf-strong);
+  font-size: 16px;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -43,14 +48,13 @@
 .sidewalk-guide {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 10px 12px;
-  border-bottom: 1px solid #e2e8f0;
-  background: #fffbeb;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #4a4226; /* 탭할 차례임을 알리는 은행잎 색조 */
 }
 
 .sidewalk-guide.done {
-  background: #ffffff;
+  background: var(--bg-card);
 }
 
 .sidewalk-guide-row {
@@ -61,27 +65,28 @@
 }
 
 .sidewalk-guide-text {
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--text-main);
   word-break: keep-all;
 }
 
 .sidewalk-guide-error {
-  font-size: 13px;
-  font-weight: 700;
-  color: #b91c1c;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--danger);
   word-break: keep-all;
 }
 
 .sidewalk-guide-btn {
   flex-shrink: 0;
-  padding: 9px 12px;
-  border: 1px solid #cbd5e1;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--bg-raised);
   color: var(--text-main);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
 }

@@ -1,34 +1,27 @@
-/* c:\Users\han\development\antigraviy\unfi-index\src\components\MapModal.css */
-
 /* 모달 전체 오버레이 배경 */
 .map-modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(4px);
+  inset: 0;
+  background-color: rgba(8, 18, 18, 0.8);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 9999;
   padding: 12px;
-  animation: fadeIn 0.25s ease-out;
+  animation: fadeIn 0.2s ease-out;
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: scale(0.98); }
-  to { opacity: 1; transform: scale(1); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* 모달 카드 창 (모바일/PC 반응형) */
 .map-modal-card {
   width: 100%;
   max-width: 860px;
-  background: #ffffff;
-  border-radius: 20px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  background: var(--bg-card);
+  border-radius: 14px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -37,109 +30,82 @@
 
 /* 모달 헤더 */
 .map-modal-header {
-  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  padding: 18px 20px;
-  padding-right: 54px; /* 닫기 버튼과의 겹침 방지 여백 */
-  background: #1b3b2b;
-  color: #ffffff;
-}
-
-.modal-title-box {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  gap: 12px;
+  padding: 14px 16px 10px;
 }
 
 .modal-subtitle {
-  font-size: 13px;
-  color: #a3e635;
-  font-weight: 600;
-  letter-spacing: -0.2px;
+  font-size: 14px;
+  color: var(--text-sub);
   word-break: keep-all;
 }
 
 .highlight-id {
-  color: #ffffff;
-  font-weight: 800;
+  color: var(--leaf-strong);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .modal-title {
-  margin: 0;
-  font-size: 19px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 600;
   line-height: 1.35;
   word-break: keep-all;
 }
 
 .modal-close-btn {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  background: rgba(255, 255, 255, 0.18);
-  border: none;
-  color: #ffffff;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  transition: background 0.2s;
   flex-shrink: 0;
+  background: var(--bg-raised);
+  border: none;
+  border-radius: 50%;
+  color: var(--text-main);
+  cursor: pointer;
 }
 
-.modal-close-btn:hover {
-  background: rgba(255, 255, 255, 0.35);
-}
-
-/* 좌표 정보 바 */
+/* 좌표 정보 */
 .modal-coords-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 10px 16px;
-  background: #f1f5f9;
-  border-bottom: 1px solid #e2e8f0;
+  gap: 2px 24px;
+  padding: 0 16px 12px;
 }
 
 .coord-tag {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  padding: 5px 10px;
-  border-radius: 8px;
-  font-size: 12.5px;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
+  font-size: 14px;
   white-space: nowrap;
 }
 
-.coord-tag.highlight {
-  background: #ecfdf5;
-  border-color: #a7f3d0;
-  color: #065f46;
-}
-
-.coord-tag.radius {
-  background: #fff1f2;
-  border-color: #fecdd3;
-  color: #9f1239;
-}
-
 .coord-label {
-  font-weight: 500;
-  color: #64748b;
+  color: var(--text-sub);
 }
-
-.coord-tag.highlight .coord-label { color: #047857; }
-.coord-tag.radius .coord-label { color: #be123c; }
 
 .coord-val {
-  font-weight: 700;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 지도에 그려지는 빨간 원의 범례 */
+.coord-tag.radius .coord-val::before {
+  content: '';
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 6px;
+  border: 2px solid #ff0000;
+  border-radius: 50%;
+  background: rgba(255, 0, 0, 0.15);
+  vertical-align: -1px;
 }
 
 /* 지도 뷰포트 영역 */
@@ -147,13 +113,14 @@
   position: relative;
   width: 100%;
   height: 520px;
-  background: #1e293b;
+  background: var(--bg-app);
   overflow: hidden;
 }
 
 .map-viewport {
   width: 100%;
   height: 100%;
+  color-scheme: light; /* 지도 SDK의 기본 컨트롤은 밝은 테마 기준이다 */
 }
 
 /* 하단 워터마크 표시 완전 숨김 */
@@ -161,187 +128,64 @@
   display: none !important;
 }
 
-.kakao-iframe-viewport {
-  width: 100%;
-  height: 100%;
-  border: none;
-  background: #ffffff;
-}
-
-/* 도메인 승인 안내 오버레이 (모바일 깔끔 반응형) */
-.domain-guide-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(15, 23, 42, 0.94);
-  color: #ffffff;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 20px 16px;
-  text-align: center;
-  z-index: 100;
-  overflow-y: auto;
-}
-
-.domain-guide-overlay h3 {
-  font-size: 18px;
-  font-weight: 700;
-  margin: 12px 0 6px 0;
-  color: #ffffff;
-}
-
-.guide-desc {
-  font-size: 13px;
-  color: #94a3b8;
-  max-width: 440px;
-  line-height: 1.45;
-  margin-bottom: 12px;
-  word-break: keep-all;
-}
-
-.domain-guide-overlay code {
-  color: #FEE500;
-  background: rgba(254, 229, 0, 0.15);
-  padding: 2px 5px;
-  border-radius: 4px;
-  font-weight: 700;
-  font-size: 12px;
-  word-break: break-all;
-}
-
-.domain-help-box {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  padding: 10px 14px;
-  border-radius: 10px;
-  font-size: 12.5px;
-  color: #e2e8f0;
-  margin-bottom: 16px;
-  line-height: 1.4;
-  max-width: 440px;
-}
-
-.kakao-direct-large-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: #FEE500;
-  color: #191919;
-  font-weight: 800;
-  font-size: 14px;
-  padding: 12px 20px;
-  border-radius: 12px;
-  text-decoration: none;
-  box-shadow: 0 4px 12px rgba(254, 229, 0, 0.25);
-  transition: transform 0.2s;
-  width: 100%;
-  max-width: 320px;
-  box-sizing: border-box;
-}
-
-.kakao-direct-large-btn:hover {
-  transform: translateY(-1px);
-}
-
 /* 모달 푸터 */
 .map-modal-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 13px 20px;
-  background: #ffffff;
-  border-top: 1px solid #e2e8f0;
-  gap: 12px;
+  padding: 12px 16px;
+  gap: 8px;
 }
 
 .map-action-group {
   display: flex;
-  align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
 }
 
-/* 카카오내비 연동 버튼 (시그니처 옐로우 & 내비게이션 아이콘) */
-.kakaonavi-btn {
+.kakaonavi-btn,
+.kakaomap-btn,
+.confirm-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  background: #FEE500;
-  color: #191919;
-  font-size: 13.5px;
+  min-height: 46px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
   font-weight: 700;
-  padding: 8px 14px;
-  border-radius: 9px;
-  border: 1px solid #e5ce00;
-  cursor: pointer;
-  transition: all 0.18s ease-in-out;
+  text-decoration: none;
   white-space: nowrap;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
 }
 
-.kakaonavi-btn:hover {
-  background: #fada0a;
-  transform: translateY(-1px);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
-}
-
-.kakaonavi-btn:active {
-  transform: translateY(0);
+.kakaonavi-btn {
+  background: var(--kakao);
+  color: var(--on-kakao);
 }
 
 .kakaonavi-btn .navi-icon {
-  fill: #191919;
+  fill: currentColor;
   transform: rotate(45deg);
 }
 
-/* 카카오맵 바로보기 버튼 */
-.kakaomap-btn,
-.external-map-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  color: #2563eb;
-  font-size: 13.5px;
-  font-weight: 600;
-  text-decoration: none;
-  padding: 8px 13px;
-  border-radius: 9px;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  transition: all 0.18s ease-in-out;
-  white-space: nowrap;
+.kakaomap-btn {
+  background: var(--bg-raised);
+  color: var(--text-main);
 }
 
-.kakaomap-btn:hover,
-.external-map-btn:hover {
-  background: #dbeafe;
-  color: #1d4ed8;
-  transform: translateY(-1px);
-}
-
-/* 닫기 버튼 */
 .confirm-btn {
-  padding: 8.5px 18px;
-  background: #1b3b2b;
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 14px;
-  border: none;
-  border-radius: 9px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.18s ease-in-out;
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--text-main);
 }
 
-.confirm-btn:hover {
-  background: #142d21;
+.kakaonavi-btn:active,
+.kakaomap-btn:active,
+.confirm-btn:active,
+.modal-close-btn:active {
+  filter: brightness(0.88);
 }
 
 /* 스마트폰 전용 모바일 반응형 최적화 (가로 480px 이하) */
@@ -351,59 +195,27 @@
   }
   .map-modal-card {
     height: 100%;
-    max-height: 100vh;
+    max-height: none;
     border-radius: 0;
   }
-  .map-modal-header {
-    padding: 16px;
-    padding-right: 50px;
-  }
-  .modal-title {
-    font-size: 17px;
-  }
-  .modal-subtitle {
-    font-size: 12px;
-  }
   .modal-coords-bar {
-    padding: 8px 12px;
     flex-direction: column;
-    align-items: stretch;
   }
   .coord-tag {
     justify-content: space-between;
-    font-size: 12px;
   }
+  /* 안내와 버튼을 뺀 남는 높이를 지도가 채운다 */
   .map-viewport-wrapper {
-    height: calc(100vh - 240px);
-  }
-  /* 가로수: 안내 바가 추가되므로 남는 높이를 지도가 채운다 */
-  .with-sidewalk .map-viewport-wrapper {
     flex: 1;
     height: auto;
     min-height: 0;
   }
   .map-modal-footer {
-    padding: 10px 14px;
     flex-direction: column;
-    gap: 8px;
+    align-items: stretch;
   }
   .map-action-group {
-    width: 100%;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .kakaonavi-btn,
-  .kakaomap-btn,
-  .external-map-btn {
-    width: 100%;
-    padding: 10px 8px;
-    font-size: 13px;
-    box-sizing: border-box;
-  }
-  .confirm-btn {
-    width: 100%;
-    padding: 10px;
-    font-size: 14px;
   }
 }

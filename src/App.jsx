@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 import MapModal from './components/MapModal';
 import SidewalkPoints from './components/SidewalkPoints';
+import { ForestTypeSymbol, PlotPlan } from './components/ForestSymbols';
+import { forestTypeClass } from './utils/forestType';
 import { openKakaoRoute } from './utils/coordinate';
 import { computeSidewalkPoints, isStreetTree, loadSidewalks, saveSidewalks, sidewalkKey } from './utils/sidewalk';
 import './App.css';
@@ -95,13 +97,13 @@ function App() {
       {/* 고정 상단 헤더 */}
       <header className="app-header">
         <h1>UNIF INDEX 조회</h1>
-        <p>인덱스 엑셀 기반 초고속 실시간 검색</p>
+        <p>도시산림자원조사 표본점 위치 확인</p>
       </header>
 
       <main className="app-content">
         {/* 1. 데이터를 불러오는 중일 때 */}
         {isLoading && (
-          <div className="loading-box" style={{ margin: 'auto 0' }}>
+          <div className="loading-box">
             <div className="loading-spinner"></div>
             <div className="loading-text">데이터베이스 불러오는 중...</div>
           </div>
@@ -109,21 +111,21 @@ function App() {
 
         {/* 2. 데이터가 완전히 없는 경우 - 가이드 화면 노출 */}
         {!isLoading && pdfData.length === 0 && (
-          <div className="loading-box" style={{ margin: 'auto 0', gap: '20px', padding: '36px 20px' }}>
-            <Database size={56} style={{ color: 'var(--accent)' }} />
-            <h2 style={{ fontSize: '22px', fontWeight: '800', color: 'var(--primary)' }}>
+          <div className="loading-box">
+            <Database size={56} className="setup-icon" />
+            <h2 className="setup-title">
               표본점 데이터베이스 빌드 필요
             </h2>
-            <div style={{ textAlign: 'left', width: '100%', fontSize: '16px', color: 'var(--text-sub)', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <p style={{ fontWeight: '700', color: 'var(--text-main)', fontSize: '18px' }}>
-                💡 사용 방법 안내
+            <div className="setup-steps">
+              <p className="setup-steps-title">
+                사용 방법 안내
               </p>
               <p>
                 1. <strong>프로젝트 폴더</strong> 루트에 <code>2026 전국 인덱스.xlsx</code> 파일이 존재하는지 확인해 주세요.
               </p>
               <p>
                 2. 터미널(콘솔) 창에서 아래 명령어를 한 번 실행해 주세요:
-                <code style={{ display: 'block', margin: '8px 0', backgroundColor: '#e0f2f1', color: '#004d40', fontWeight: 'bold' }}>
+                <code className="setup-command">
                   npm run parse
                 </code>
               </p>
@@ -131,8 +133,8 @@ function App() {
                 3. 변환이 완료되면 웹 브라우저를 새로고침(F5) 해주시면 즉시 조회가 시작됩니다!
               </p>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#eef2f3', padding: '12px', borderRadius: '8px', fontSize: '14px', width: '100%' }}>
-              <Info size={18} style={{ color: 'var(--primary)', flexShrink: 0 }} />
+            <div className="setup-note">
+              <Info size={18} />
               <span>엑셀 데이터를 고속 JSON 데이터베이스로 변환하여 검색합니다.</span>
             </div>
           </div>
@@ -158,76 +160,66 @@ function App() {
             {/* 통계 요약 바 (검색어가 입력되었을 때만 노출) */}
             {searchTerm.trim() && (
               <div className="stats-bar">
-                <span>총 {pdfData.length}개 표본점 중 {filteredData.length}개 검색됨</span>
-                <span style={{ fontSize: '14px', color: 'var(--text-sub)', fontWeight: 'normal' }}>
-                  실시간 업데이트 완료
-                </span>
+                총 {pdfData.length.toLocaleString()}개 표본점 중 {filteredData.length.toLocaleString()}개 검색됨
               </div>
             )}
 
             {/* 표본점 카드 리스트 */}
             <div className="list-container">
               {!searchTerm.trim() ? (
-                <div className="empty-state" style={{ paddingTop: '80px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
-                  <Search size={48} style={{ color: 'var(--text-muted)' }} />
-                  <p style={{ fontWeight: '700', color: 'var(--text-sub)', fontSize: '18px' }}>
-                    조회할 표본점번호를 입력하세요.
-                  </p>
-                  <p style={{ fontSize: '15px', color: 'var(--text-muted)', marginTop: '-4px' }}>
-                    전체 번호 또는 뒤 6자리를 입력하면 즉시 검색됩니다.
-                  </p>
+                <div className="empty-state">
+                  <PlotPlan />
+                  <p className="empty-title">조회할 표본점번호를 입력하세요.</p>
+                  <p className="empty-hint">전체 번호 또는 뒤 6자리를 입력하면 바로 검색됩니다.</p>
                 </div>
               ) : filteredData.length === 0 ? (
                 <div className="empty-state">
-                  <p>일치하는 표본점이 없습니다.</p>
-                  <p style={{ fontSize: '15px' }}>번호를 다시 확인해 주세요.</p>
+                  <p className="empty-title">일치하는 표본점이 없습니다.</p>
+                  <p className="empty-hint">번호를 다시 확인해 주세요.</p>
                 </div>
               ) : (
                 filteredData.map((item, idx) => (
                   <div 
                     key={idx} 
-                    className="sample-card"
+                    className={`sample-card ${forestTypeClass(item.type)}`}
                   >
                     {/* 카드 헤더: 라벨과 유형 배지 */}
                     <div className="card-header">
                       <div className="card-id-label">표본점번호</div>
-                      <div className="card-type-badge">{item.type}</div>
+                      <div className="card-type-badge">
+                        <ForestTypeSymbol type={item.type} />
+                        {item.type}
+                      </div>
                     </div>
                     {/* 큰 표본점번호 */}
                     <div className="card-id">
                       {highlightSearchText(item.sampleId, searchTerm)}
                     </div>
                     
+                    <div className="address-text-full">{item.address}</div>
+                    <div className="address-actions">
+                      {/* 카드 내 카카오 실시간 자동차 길안내 버튼 */}
+                      <button
+                        className="card-route-btn"
+                        onClick={() => openKakaoRoute(item)}
+                        title="카카오맵으로 자동차 실시간 길안내 시작"
+                      >
+                        <Navigation size={16} className="route-icon" />
+                        <span>카카오 길안내</span>
+                      </button>
+                      {/* 위성 지도 및 반경 11.3m 위치보기 버튼 */}
+                      <button
+                        className="location-view-btn"
+                        onClick={() => setSelectedMapItem(item)}
+                        title="위성 지도 및 반경 11.3m 원 보기"
+                      >
+                        <MapPin size={17} />
+                        <span>위치보기</span>
+                      </button>
+                    </div>
+
                     {/* 상세 정보 그리드 영역 - 한 화면에 팝업 없이 모두 표시 */}
                     <div className="card-body-grid">
-                      <div className="grid-item full-width address-grid-item">
-                        <div className="address-header-row">
-                          <span className="grid-label">주소</span>
-                          <div className="address-actions">
-                            {/* 🌟 카드 내 카카오 실시간 자동차 길안내 버튼 */}
-                            <button 
-                              className="card-route-btn"
-                              onClick={() => openKakaoRoute(item)}
-                              title="카카오맵으로 자동차 실시간 길안내 시작"
-                            >
-                              <Navigation size={13} className="route-icon" />
-                              <span>카카오 길안내</span>
-                            </button>
-                            {/* 🌟 위성 지도 및 반경 11.3m 위치보기 버튼 */}
-                            <button 
-                              className="location-view-btn"
-                              onClick={() => setSelectedMapItem(item)}
-                              title="위성 지도 및 반경 11.3m 원 보기"
-                            >
-                              <MapPin size={13} />
-                              <span>위치보기</span>
-                            </button>
-                          </div>
-                        </div>
-                        <div className="address-text-full">
-                          {item.address}
-                        </div>
-                      </div>
                       <div className="grid-item">
                         <span className="grid-label">X 좌표</span>
                         <span className="grid-value">{item.coordX}</span>
@@ -243,11 +235,11 @@ function App() {
                       />
                       <div className="grid-item">
                         <span className="grid-label">조사번호</span>
-                        <span className="grid-value">{item.surveyId}</span>
+                        <span className="grid-value survey-id">{item.surveyId}</span>
                       </div>
                       <div className="grid-item">
                         <span className="grid-label">표고</span>
-                        <span className="grid-value highlight-green">{item.elevation ? `${item.elevation}m` : '-'}</span>
+                        <span className="grid-value">{item.elevation ? `${item.elevation}m` : '-'}</span>
                       </div>
                     </div>
                   </div>
