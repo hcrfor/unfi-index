@@ -1,6 +1,6 @@
 .sidewalk-points {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 6px;
 }
 
@@ -20,19 +20,13 @@
 }
 
 .sidewalk-point-value {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--text-main);
   white-space: nowrap;
 }
 
-/* 카드: 인도 방향 설정 안내 */
-.sidewalk-note {
-  font-size: 13px;
-  color: var(--text-sub);
-  word-break: keep-all;
-}
-
+/* 카드: 인도 위치 맞추기 버튼 */
 .sidewalk-set-btn {
   margin-top: 4px;
   padding: 12px;

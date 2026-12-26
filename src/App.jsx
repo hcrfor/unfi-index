@@ -21,7 +21,7 @@ function SidewalkSection({ item, sidewalk, onOpenMap }) {
 
   return (
     <div className="grid-item full-width">
-      <span className="grid-label">인도 기준 좌표 (UTM-K, 차도를 바라보고 좌우)</span>
+      <span className="grid-label">차도를 바라보고 좌우 20m 좌표 (UTM-K)</span>
       {points ? (
         <SidewalkPoints points={points} />
       ) : (

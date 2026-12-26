@@ -1,11 +1,10 @@
 import { STREET_TREE_OFFSET_M } from '../utils/sidewalk';
 import './SidewalkPoints.css';
 
-// 인도 기준으로 계산한 중심점과 좌우 지점의 UTM-K 좌표 (카드와 지도 모달에서 함께 사용)
+// 차도를 바라보고 좌우 20m 지점의 UTM-K 좌표. 현장에서 중심점 좌표는 입력하지 않으므로 표시하지 않는다 (카드와 지도 모달에서 함께 사용)
 export default function SidewalkPoints({ points }) {
   const rows = [
     { key: 'left', label: `왼쪽 ${STREET_TREE_OFFSET_M}m`, point: points.left },
-    { key: 'center', label: '옮긴 중심점', point: points.center },
     { key: 'right', label: `오른쪽 ${STREET_TREE_OFFSET_M}m`, point: points.right },
   ];
 
