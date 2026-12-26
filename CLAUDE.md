@@ -27,10 +27,12 @@
 - 엑셀 EPSG4326 값이 있으면 보정 없이 그대로 쓴다. 과거에 보정을 넣었다가 의도적으로 제거했으므로 오프셋을 다시 추가하지 않는다.
 - EPSG4326이 없는 행만 POINT_X/Y(EPSG:5179)를 proj4로 변환한다.
 - 지도의 빨간 원은 반경 11.3m이다.
+- 가로수 표본점의 중심점은 100m 격자점이라 인도 위가 아닐 수 있다. 조사 지침상 가까운 인도로 중심점을 옮기고, 차도를 바라본 기준으로 좌우 20m 지점을 잡는다.
+- 지도 모달에서 인도 두 곳과 차도 한 곳을 탭하면 `src/utils/sidewalk.js`가 UTM-K 평면에서 계산한다. 탭한 지점은 localStorage에만 저장되고 기기 간에 공유되지 않는다. 원본 격자점 좌표는 바꾸지 않는다.
 
 ## 지도와 길안내
 
-- `src/components/MapModal.jsx`: 카카오 지도 SDK(HYBRID)를 먼저 쓰고, SDK가 없거나 실패하면 Leaflet + VWorld 항공사진으로 대체한다.
+- `src/utils/mapView.js`: 카카오 지도 SDK(HYBRID)를 먼저 쓰고, SDK가 없거나 실패하면 Leaflet + VWorld 항공사진으로 대체한다. 지도 기능을 바꿀 때는 두 구현을 함께 고친다.
 - 카카오 지도 JS 키는 `index.html`에 있으며 브라우저에 공개되는 키다. 카카오 개발자 콘솔에 등록된 도메인에서만 동작한다.
 - `openKakaoRoute`는 Android(intent), iOS(URL scheme), PC(웹)로 나뉜다. 카카오내비 SDK의 도메인 인증 오류를 피하려고 URL 방식을 택했다.
 

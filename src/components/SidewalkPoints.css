@@ -1,0 +1,93 @@
+.sidewalk-points {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.sidewalk-point {
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  background: var(--primary-light);
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.sidewalk-point-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.sidewalk-point-value {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+/* 카드: 인도 방향 설정 안내 */
+.sidewalk-note {
+  font-size: 13px;
+  color: var(--text-sub);
+  word-break: keep-all;
+}
+
+.sidewalk-set-btn {
+  margin-top: 4px;
+  padding: 12px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--primary-light);
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 지도 모달: 단계 안내 바 */
+.sidewalk-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #fffbeb;
+}
+
+.sidewalk-guide.done {
+  background: #ffffff;
+}
+
+.sidewalk-guide-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sidewalk-guide-text {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+  word-break: keep-all;
+}
+
+.sidewalk-guide-error {
+  font-size: 13px;
+  font-weight: 700;
+  color: #b91c1c;
+  word-break: keep-all;
+}
+
+.sidewalk-guide-btn {
+  flex-shrink: 0;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}

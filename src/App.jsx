@@ -7,8 +7,31 @@ import {
   Navigation
 } from 'lucide-react';
 import MapModal from './components/MapModal';
+import SidewalkPoints from './components/SidewalkPoints';
 import { openKakaoRoute } from './utils/coordinate';
+import { computeSidewalkPoints, isStreetTree, loadSidewalks, saveSidewalks, sidewalkKey } from './utils/sidewalk';
 import './App.css';
+
+// 가로수 표본점 전용: 지도에서 맞춘 인도 기준 좌표 (맞추기 전에는 설정 버튼 표시)
+function SidewalkSection({ item, sidewalk, onOpenMap }) {
+  if (!isStreetTree(item)) return null;
+
+  const grid = { x: parseFloat(item.coordX), y: parseFloat(item.coordY) };
+  const points = sidewalk ? computeSidewalkPoints(grid, sidewalk) : null;
+
+  return (
+    <div className="grid-item full-width">
+      <span className="grid-label">인도 기준 좌표 (UTM-K, 차도를 바라보고 좌우)</span>
+      {points ? (
+        <SidewalkPoints points={points} />
+      ) : (
+        <button type="button" className="sidewalk-set-btn" onClick={onOpenMap}>
+          지도에서 인도 위치 맞추기
+        </button>
+      )}
+    </div>
+  );
+}
 
 function App() {
   // 상태 관리
@@ -16,6 +39,14 @@ function App() {
   const [searchTerm, setSearchTerm] = useState(''); // 검색창 입력값
   const [isLoading, setIsLoading] = useState(true);  // 로딩 상태 (JSON 패치)
   const [selectedMapItem, setSelectedMapItem] = useState(null); // 지도 모달용 선택된 표본점 item
+  const [sidewalks, setSidewalks] = useState(loadSidewalks); // 가로수 표본점별 인도 설정 (이 기기에 저장)
+
+  // 지도에서 맞춘 인도 설정을 저장. 기기 저장에 실패하면 false
+  const handleSidewalkChange = (item, sidewalk) => {
+    const next = { ...loadSidewalks(), ...sidewalks, [sidewalkKey(item)]: sidewalk };
+    setSidewalks(next);
+    return saveSidewalks(next);
+  };
 
   // 컴포넌트 시작 시 public/data.json 정적 데이터 패치
   useEffect(() => {
@@ -205,6 +236,11 @@ function App() {
                         <span className="grid-label">Y 좌표</span>
                         <span className="grid-value">{item.coordY}</span>
                       </div>
+                      <SidewalkSection
+                        item={item}
+                        sidewalk={sidewalks[sidewalkKey(item)]}
+                        onOpenMap={() => setSelectedMapItem(item)}
+                      />
                       <div className="grid-item">
                         <span className="grid-label">조사번호</span>
                         <span className="grid-value">{item.surveyId}</span>
@@ -226,6 +262,8 @@ function App() {
       {selectedMapItem && (
         <MapModal 
           item={selectedMapItem} 
+          sidewalk={sidewalks[sidewalkKey(selectedMapItem)]}
+          onSidewalkChange={(sidewalk) => handleSidewalkChange(selectedMapItem, sidewalk)}
           onClose={() => setSelectedMapItem(null)} 
         />
       )}

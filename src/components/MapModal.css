@@ -376,6 +376,12 @@
   .map-viewport-wrapper {
     height: calc(100vh - 240px);
   }
+  /* 가로수: 안내 바가 추가되므로 남는 높이를 지도가 채운다 */
+  .with-sidewalk .map-viewport-wrapper {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
   .map-modal-footer {
     padding: 10px 14px;
     flex-direction: column;

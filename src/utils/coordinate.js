@@ -40,6 +40,18 @@ export function getDirectExcelCoordinates(item) {
   return { lat, lng, isValid: true, source: 'UTMK_CONVERTED' };
 }
 
+/** UTM-K {x, y} → 지도 표시용 {lat, lng} */
+export function utmkToLatLng({ x, y }) {
+  const [lng, lat] = proj4('EPSG:5179', 'WGS84', [x, y]);
+  return { lat, lng };
+}
+
+/** 지도에서 탭한 {lat, lng} → UTM-K {x, y} */
+export function latLngToUtmk({ lat, lng }) {
+  const [x, y] = proj4('WGS84', 'EPSG:5179', [lng, lat]);
+  return { x, y };
+}
+
 export function convertUtmkToWgs84(coordX, coordY, epsg4326Str) {
   return getDirectExcelCoordinates({ coordX, coordY, epsg4326: epsg4326Str });
 }
