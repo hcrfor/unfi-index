@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import MapModal from './components/MapModal';
 import SidewalkPoints from './components/SidewalkPoints';
+import InstallButton from './components/InstallButton';
 import { ForestTypeSymbol, PlotPlan } from './components/ForestSymbols';
 import { forestTypeClass } from './utils/forestType';
 import { openKakaoRoute } from './utils/coordinate';
@@ -194,6 +195,7 @@ function App() {
                   <PlotPlan />
                   <p className="empty-title">조회할 표본점번호를 입력하세요.</p>
                   <p className="empty-hint">전체 번호 또는 뒤 6자리를 입력하면 바로 검색됩니다.</p>
+                  <InstallButton />
                 </div>
               ) : filteredData.length === 0 ? (
                 <div className="empty-state">

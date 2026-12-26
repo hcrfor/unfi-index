@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "UNIF INDEX 조회",
+  "short_name": "UNIF INDEX",
+  "description": "도시산림자원조사 표본점 위치 확인",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#17292a",
+  "theme_color": "#17292a",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

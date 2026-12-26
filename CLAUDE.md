@@ -36,6 +36,11 @@
 - 카카오 지도 JS 키는 `index.html`에 있으며 브라우저에 공개되는 키다. 카카오 개발자 콘솔에 등록된 도메인에서만 동작한다.
 - `openKakaoRoute`는 Android(intent), iOS(URL scheme), PC(웹)로 나뉜다. 카카오내비 SDK의 도메인 인증 오류를 피하려고 URL 방식을 택했다.
 
+## 앱 설치 (PWA)
+
+- `public/manifest.webmanifest`, `public/icons/`, `public/sw.js`로 홈 화면에 단독 앱(standalone)으로 설치된다. 설치 버튼은 `src/components/InstallButton.jsx`, 설치 상태는 `src/utils/install.js`가 맡는다.
+- `sw.js`는 같은 도메인 파일만 네트워크 우선으로 받고, 연결이 안 될 때만 저장본을 쓴다. 배포한 내용이 바로 보이도록 캐시 우선으로 바꾸지 않는다.
+
 ## 현재 앱에서 쓰지 않는 파일
 
 초기 PDF 방식의 잔재: `parse-pdf.js`, `parse-pdf.py`, `debug-pdfjs.js`, `debug-text.py`, `src/utils/pdfParser.js`, `public/sample_text*.txt`. `App.jsx`의 `pdfData`는 이름만 남은 것이고 내용은 엑셀 데이터다.

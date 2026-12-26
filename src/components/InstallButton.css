@@ -1,0 +1,88 @@
+/* 표본점 도면 아래의 설치 버튼: 앱 아이콘을 그대로 보여준다 */
+.install-area {
+  width: 100%;
+  max-width: 360px;
+  margin-top: 18px;
+}
+
+.install-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 72px;
+  padding: 10px 16px 10px 10px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+}
+
+.install-btn:active {
+  background: var(--bg-raised);
+}
+
+.install-btn-icon {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+}
+
+.install-btn-text {
+  flex: 1;
+  min-width: 0;
+  word-break: keep-all;
+}
+
+.install-btn-title,
+.install-btn-sub {
+  display: block;
+}
+
+.install-btn-title {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.install-btn-sub {
+  font-size: 14px;
+  color: var(--text-sub);
+}
+
+.install-btn > svg {
+  flex-shrink: 0;
+  color: var(--leaf);
+}
+
+.install-guide {
+  margin-top: 10px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--bg-card);
+  text-align: left;
+  font-size: 15px;
+  word-break: keep-all;
+}
+
+.install-guide ol {
+  padding-left: 20px;
+}
+
+.install-guide li + li {
+  margin-top: 6px;
+}
+
+.install-guide svg {
+  margin: 0 3px;
+  color: var(--leaf);
+  vertical-align: -3px;
+}
+
+.install-guide p {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--text-sub);
+}
