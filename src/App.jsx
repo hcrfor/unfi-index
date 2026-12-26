@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Search, 
   Database,
   Info,
   MapPin,
-  Navigation
+  Navigation,
+  X
 } from 'lucide-react';
 import MapModal from './components/MapModal';
 import SidewalkPoints from './components/SidewalkPoints';
@@ -39,10 +40,17 @@ function App() {
   // 상태 관리
   const [pdfData, setPdfData] = useState([]);       // 파싱된 표본점 데이터 전체 목록
   const [searchTerm, setSearchTerm] = useState(''); // 검색창 입력값
+  const searchInputRef = useRef(null);
   const [isLoading, setIsLoading] = useState(true);  // 로딩 상태 (JSON 패치)
   const [selectedMapItem, setSelectedMapItem] = useState(null); // 지도 모달용 선택된 표본점 item
   const [startSidewalkEdit, setStartSidewalkEdit] = useState(false); // 지도를 열자마자 인도 맞추기를 시작할지
   const [sidewalks, setSidewalks] = useState(loadSidewalks); // 가로수 표본점별 인도 설정 (이 기기에 저장)
+
+  // 검색어를 한 번에 지우고 바로 새 번호를 입력할 수 있게 한다
+  const clearSearch = () => {
+    setSearchTerm('');
+    searchInputRef.current?.focus();
+  };
 
   const openMap = (item, startEdit = false) => {
     setStartSidewalkEdit(startEdit);
@@ -155,6 +163,7 @@ function App() {
             <div className="search-wrapper">
               <Search className="search-icon" />
               <input 
+                ref={searchInputRef}
                 type="text"
                 inputMode="numeric"
                 pattern="[0-9]*"
@@ -162,7 +171,13 @@ function App() {
                 placeholder="표본점번호 검색 (전체 또는 뒤 6자리)"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
+                onFocus={(e) => e.target.select()} // 이전 번호를 전체 선택해 바로 덮어쓰게 함
               />
+              {searchTerm && (
+                <button type="button" className="search-clear-btn" onClick={clearSearch} aria-label="검색어 지우기">
+                  <X size={22} />
+                </button>
+              )}
             </div>
 
             {/* 통계 요약 바 (검색어가 입력되었을 때만 노출) */}
