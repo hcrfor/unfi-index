@@ -41,11 +41,19 @@ function App() {
   const [searchTerm, setSearchTerm] = useState(''); // 검색창 입력값
   const [isLoading, setIsLoading] = useState(true);  // 로딩 상태 (JSON 패치)
   const [selectedMapItem, setSelectedMapItem] = useState(null); // 지도 모달용 선택된 표본점 item
+  const [startSidewalkEdit, setStartSidewalkEdit] = useState(false); // 지도를 열자마자 인도 맞추기를 시작할지
   const [sidewalks, setSidewalks] = useState(loadSidewalks); // 가로수 표본점별 인도 설정 (이 기기에 저장)
 
-  // 지도에서 맞춘 인도 설정을 저장. 기기 저장에 실패하면 false
+  const openMap = (item, startEdit = false) => {
+    setStartSidewalkEdit(startEdit);
+    setSelectedMapItem(item);
+  };
+
+  // 지도에서 맞춘 인도 설정을 저장 (null이면 삭제). 기기 저장에 실패하면 false
   const handleSidewalkChange = (item, sidewalk) => {
-    const next = { ...loadSidewalks(), ...sidewalks, [sidewalkKey(item)]: sidewalk };
+    const next = { ...loadSidewalks(), ...sidewalks };
+    if (sidewalk) next[sidewalkKey(item)] = sidewalk;
+    else delete next[sidewalkKey(item)];
     setSidewalks(next);
     return saveSidewalks(next);
   };
@@ -210,7 +218,7 @@ function App() {
                       {/* 위성 지도 및 반경 11.3m 위치보기 버튼 */}
                       <button
                         className="location-view-btn"
-                        onClick={() => setSelectedMapItem(item)}
+                        onClick={() => openMap(item)}
                         title="위성 지도 및 반경 11.3m 원 보기"
                       >
                         <MapPin size={17} />
@@ -231,7 +239,7 @@ function App() {
                       <SidewalkSection
                         item={item}
                         sidewalk={sidewalks[sidewalkKey(item)]}
-                        onOpenMap={() => setSelectedMapItem(item)}
+                        onOpenMap={() => openMap(item, true)}
                       />
                       <div className="grid-item">
                         <span className="grid-label">조사번호</span>
@@ -255,6 +263,7 @@ function App() {
         <MapModal 
           item={selectedMapItem} 
           sidewalk={sidewalks[sidewalkKey(selectedMapItem)]}
+          startSidewalkEdit={startSidewalkEdit}
           onSidewalkChange={(sidewalk) => handleSidewalkChange(selectedMapItem, sidewalk)}
           onClose={() => setSelectedMapItem(null)} 
         />

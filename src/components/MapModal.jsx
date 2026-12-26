@@ -1,5 +1,5 @@
 // c:\Users\han\development\antigraviy\unfi-index\src\components\MapModal.jsx
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { X, ExternalLink, Navigation } from 'lucide-react';
 import { getDirectExcelCoordinates, latLngToUtmk, openKakaoRoute, utmkToLatLng } from '../utils/coordinate';
 import { mountMapView } from '../utils/mapView';
@@ -14,7 +14,7 @@ const TAP_STEPS = [
   '③ 인도 옆 차도 위를 탭하세요.',
 ];
 
-export default function MapModal({ item, onClose, sidewalk, onSidewalkChange }) {
+export default function MapModal({ item, onClose, sidewalk, startSidewalkEdit, onSidewalkChange }) {
   const mapContainerRef = useRef(null);
   const tapHandlerRef = useRef(null);
   const [mapView, setMapView] = useState(null);
@@ -23,8 +23,12 @@ export default function MapModal({ item, onClose, sidewalk, onSidewalkChange }) 
   const coords = getDirectExcelCoordinates(item);
 
   const canSetSidewalk = isStreetTree(item) && coords.isValid;
-  // 지도에서 탭한 지점 (UTM-K): [인도 1, 인도 2, 차도]
-  const [taps, setTaps] = useState(sidewalk ? [sidewalk.a, sidewalk.b, sidewalk.road] : []);
+  // 맞추기를 시작했을 때만 탭을 받고, '저장'을 눌러야 저장한다 (지도를 보다가 실수로 저장되는 것을 막음)
+  const [isEditing, setIsEditing] = useState(canSetSidewalk && startSidewalkEdit);
+  // 이번에 탭한 지점 (UTM-K): [인도 1, 인도 2, 차도]
+  const [draftTaps, setDraftTaps] = useState([]);
+  const savedTaps = useMemo(() => (sidewalk ? [sidewalk.a, sidewalk.b, sidewalk.road] : []), [sidewalk]);
+  const taps = isEditing ? draftTaps : savedTaps;
   const [tapError, setTapError] = useState('');
 
   const grid = { x: parseFloat(item.coordX), y: parseFloat(item.coordY) };
@@ -33,7 +37,7 @@ export default function MapModal({ item, onClose, sidewalk, onSidewalkChange }) 
     : null;
 
   const handleTap = (latLng) => {
-    if (!canSetSidewalk || taps.length >= 3) return;
+    if (!isEditing || taps.length >= 3) return;
     const next = [...taps, latLngToUtmk(latLng)];
 
     if (next.length === 2) {
@@ -44,25 +48,43 @@ export default function MapModal({ item, onClose, sidewalk, onSidewalkChange }) 
       }
     }
 
-    let error = '';
-    if (next.length === 3) {
-      const nextSidewalk = { a: next[0], b: next[1], road: next[2] };
-      if (!computeSidewalkPoints(grid, nextSidewalk)) {
-        setTapError('인도 선과 너무 가깝습니다. 차도 안쪽을 탭하세요.');
-        return;
-      }
-      if (!onSidewalkChange(nextSidewalk)) {
-        error = '이 기기에 저장하지 못했습니다. 앱을 닫으면 좌표가 사라집니다.';
-      }
+    if (next.length === 3 && !computeSidewalkPoints(grid, { a: next[0], b: next[1], road: next[2] })) {
+      setTapError('인도 선과 너무 가깝습니다. 차도 안쪽을 탭하세요.');
+      return;
     }
-    setTapError(error);
-    setTaps(next);
+    setTapError('');
+    setDraftTaps(next);
   };
 
-  const resetTaps = (count) => {
+  const startEditing = () => {
     setTapError('');
-    setTaps(taps.slice(0, count));
+    setDraftTaps([]);
+    setIsEditing(true);
   };
+
+  // 한 단계 되돌리고, 탭한 곳이 없으면 맞추기를 취소
+  const stepBack = () => {
+    setTapError('');
+    if (draftTaps.length > 0) setDraftTaps(draftTaps.slice(0, -1));
+    else setIsEditing(false);
+  };
+
+  const saveDraft = () => {
+    const [a, b, road] = draftTaps;
+    const saved = onSidewalkChange({ a, b, road });
+    setTapError(saved ? '' : '이 기기에 저장하지 못했습니다. 앱을 닫으면 좌표가 사라집니다.');
+    setIsEditing(false);
+  };
+
+  const deleteSaved = () => {
+    if (!window.confirm('이 표본점의 좌우 좌표를 지울까요?')) return;
+    const deleted = onSidewalkChange(null);
+    setTapError(deleted ? '' : '이 기기에서 지우지 못했습니다. 앱을 다시 열면 좌표가 다시 나올 수 있습니다.');
+  };
+
+  let guideText = '차도를 바라보고 좌우 20m 좌표를 구할 수 있습니다.';
+  if (points) guideText = `격자점에서 ${points.movedM.toFixed(1)}m 옮김 (차도를 바라보고 좌우)`;
+  if (isEditing) guideText = points ? '지도에서 위치를 확인하고 저장하세요.' : TAP_STEPS[taps.length];
 
   // 카카오맵 직접 열기 URL (엑셀 EPSG4326 좌표 연동)
   const kakaoMapDirectUrl = `https://map.kakao.com/link/map/${encodeURIComponent(item.address || item.sampleId)},${coords.lat},${coords.lng}`;
@@ -141,22 +163,34 @@ export default function MapModal({ item, onClose, sidewalk, onSidewalkChange }) 
 
         {/* 가로수 표본점: 인도 위치 맞추기 안내와 결과 */}
         {canSetSidewalk && (
-          <div className={`sidewalk-guide ${points ? 'done' : ''}`}>
+          <div className={`sidewalk-guide ${isEditing ? 'editing' : ''}`}>
             <div className="sidewalk-guide-row">
-              <span className="sidewalk-guide-text">
-                {points
-                  ? `격자점에서 ${points.movedM.toFixed(1)}m 옮김 (차도를 바라보고 좌우)`
-                  : TAP_STEPS[taps.length]}
-              </span>
-              {points ? (
-                <button type="button" className="sidewalk-guide-btn" onClick={() => resetTaps(0)}>
-                  다시 맞추기
-                </button>
-              ) : taps.length > 0 && (
-                <button type="button" className="sidewalk-guide-btn" onClick={() => resetTaps(taps.length - 1)}>
-                  이전
-                </button>
-              )}
+              <span className="sidewalk-guide-text">{guideText}</span>
+              <div className="sidewalk-guide-actions">
+                {isEditing ? (
+                  <>
+                    <button type="button" className="sidewalk-guide-btn" onClick={stepBack}>
+                      {taps.length > 0 ? '이전' : '취소'}
+                    </button>
+                    {points && (
+                      <button type="button" className="sidewalk-guide-btn primary" onClick={saveDraft}>
+                        저장
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {sidewalk && (
+                      <button type="button" className="sidewalk-guide-btn" onClick={deleteSaved}>
+                        지우기
+                      </button>
+                    )}
+                    <button type="button" className="sidewalk-guide-btn" onClick={startEditing}>
+                      {sidewalk ? '다시 맞추기' : '맞추기'}
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
             {tapError && <span className="sidewalk-guide-error" role="alert">{tapError}</span>}
             {points && <SidewalkPoints points={points} />}

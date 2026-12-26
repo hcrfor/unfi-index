@@ -50,11 +50,11 @@
   flex-direction: column;
   gap: 8px;
   padding: 10px 16px;
-  background: #4a4226; /* 탭할 차례임을 알리는 은행잎 색조 */
+  background: var(--bg-card);
 }
 
-.sidewalk-guide.done {
-  background: var(--bg-card);
+.sidewalk-guide.editing {
+  background: #4a4226; /* 탭을 받는 중임을 알리는 은행잎 색조 */
 }
 
 .sidewalk-guide-row {
@@ -78,8 +78,13 @@
   word-break: keep-all;
 }
 
-.sidewalk-guide-btn {
+.sidewalk-guide-actions {
+  display: flex;
   flex-shrink: 0;
+  gap: 6px;
+}
+
+.sidewalk-guide-btn {
   min-height: 44px;
   padding: 0 14px;
   border: 1px solid var(--border-strong);
@@ -89,4 +94,10 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.sidewalk-guide-btn.primary {
+  border-color: var(--leaf);
+  background: var(--leaf);
+  color: var(--on-leaf);
 }
